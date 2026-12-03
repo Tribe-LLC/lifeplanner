@@ -83,6 +83,7 @@ import az.tribe.lifeplanner.notification.getNotificationScheduler
 import az.tribe.lifeplanner.util.NetworkConnectivityObserver
 import az.tribe.lifeplanner.widget.WidgetDataSyncService
 import az.tribe.lifeplanner.data.calendar.CalendarReader
+import az.tribe.lifeplanner.data.calendar.CalendarWriter
 import az.tribe.lifeplanner.data.health.HealthDataManager
 import az.tribe.lifeplanner.ui.ability.AbilityDetailViewModel
 import az.tribe.lifeplanner.ui.ability.AbilityViewModel
@@ -185,7 +186,7 @@ val appModule = module {
     single<NotificationSchedulerInterface> { getNotificationScheduler() }
 
     // Auth Service (Supabase, multiplatform, no platform-specific needed)
-    single<AuthService> { SupabaseAuthService(get()) }
+    single<AuthService> { SupabaseAuthService(get(), get()) }
 
     // Auth token provider (Supabase session → JWT, with auto-refresh)
     // Uses a Mutex to prevent concurrent refresh attempts from racing.
@@ -309,7 +310,7 @@ val appModule = module {
     single<GoalHistoryRepository> { GoalHistoryRepositoryImpl(get(), get()) }
     single<GamificationRepository> { GamificationRepositoryImpl(get(), get(), get(), get()) }
     single<UserRepository> { UserRepositoryImpl(get(), get()) }
-    single<HabitRepository> { HabitRepositoryImpl(get(), get(), get()) }
+    single<HabitRepository> { HabitRepositoryImpl(get(), get(), get(), get()) }
     single<JournalRepository> { JournalRepositoryImpl(get(), get()) }
     single<GoalDependencyRepository> { GoalDependencyRepositoryImpl(get(), get()) }
     single<CoachRepository> { CoachRepositoryImpl(get(), get()) }
@@ -319,9 +320,15 @@ val appModule = module {
     single { az.tribe.lifeplanner.domain.service.CausalInsightProvider(get(), get(), get(), get(), get()) }
     single { az.tribe.lifeplanner.domain.service.CalibrationEngine() }
     single { az.tribe.lifeplanner.domain.service.CalibrationProvider(get(), get(), get()) }
-    single<az.tribe.lifeplanner.core.PremiumGate> { az.tribe.lifeplanner.core.DefaultPremiumGate() }
+    single<az.tribe.lifeplanner.core.PremiumGate> { az.tribe.lifeplanner.core.RevenueCatPremiumGate() }
+    single { az.tribe.lifeplanner.core.CoachQuota(get(), get()) }
     single { CoachOrchestrator() }
-    single<ChatRepository> { ChatRepositoryImpl(get(), get<AiProxyService>(), get(), get(), get(), get()) }
+    single<ChatRepository> {
+        val koin = getKoin()
+        ChatRepositoryImpl(get(), get<AiProxyService>(), get(), get(), get(), get(), lifeDigest = {
+            koin.getOrNull<az.tribe.lifeplanner.data.life.LifeFactsService>()?.digest()
+        })
+    }
     single { ReviewMessageBuilder(get()) }
     single<ReminderRepository> { ReminderRepositoryImpl(get(), get(), get()) }
     single { SmartReminderManager(get()) }
@@ -336,6 +343,7 @@ val appModule = module {
     single { HealthDataManager() }
     single<HealthRepository> { HealthRepositoryImpl(get(), get(), get()) }
     single { CalendarReader() }
+    single { CalendarWriter() }
     single { az.tribe.lifeplanner.data.calendar.CalendarPreferences(get()) }
 
     // Behavior tracking

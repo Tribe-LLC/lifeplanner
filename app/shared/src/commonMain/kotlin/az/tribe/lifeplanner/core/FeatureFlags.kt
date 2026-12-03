@@ -47,4 +47,19 @@ object FeatureFlags {
      * edge functions) is deployed and internal review is in place. See docs/SPEC-community-journals.md.
      */
     const val COMMUNITY_JOURNALS = false
+
+    /**
+     * LifePlanner 4: the life-areas planner (Today / Life / Coach, pick your areas, one box to add
+     * anything, two-way Health and Calendar). Replaces the v3 shell when on; every v3 screen that v4
+     * has not redesigned yet stays reachable inside it. Design: the "LifePlanner 4 redesign" canvas.
+     */
+    const val V4_SHELL = true
+
+    /**
+     * Cloud sync for the v4 tables (life_logs, budgets, trips, trip_items). The tables went into
+     * the production Supabase project on 2026-09-28 (migration v4_life_area_tables). Keep this as
+     * the off switch: a missing table fails its syncer, and one failed syncer puts the whole sync
+     * into Error with retries. Rows written while it is off stay local and push once it is on.
+     */
+    const val V4_CLOUD_SYNC = true
 }

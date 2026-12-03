@@ -1,0 +1,28 @@
+{
+  "name": "lifeplanner-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "gen:schema": "python3 scripts/gen-d1-schema.py",
+    "migrate:staging": "wrangler d1 migrations apply DB --remote",
+    "copy": "python3 scripts/copy-from-supabase.py",
+    "verify": "python3 scripts/verify-copy.py",
+    "test": "vitest run",
+    "parity": "python3 scripts/parity-gamification.py",
+    "import": "./scripts/import-d1.sh"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-auth": "^1.7.7",
+    "hono": "^4"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.23.0",
+    "@cloudflare/workers-types": "^4",
+    "typescript": "^5",
+    "vitest": "^4.1.11",
+    "wrangler": "^4"
+  }
+}

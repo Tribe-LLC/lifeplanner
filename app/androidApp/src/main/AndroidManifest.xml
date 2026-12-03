@@ -19,6 +19,12 @@
     <uses-permission android:name="android.permission.health.READ_WEIGHT" />
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <!-- v4 Fitness: watch workouts in, workouts finished here out -->
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
+    <uses-permission android:name="android.permission.health.WRITE_NUTRITION" />
+    <uses-permission android:name="android.permission.health.WRITE_HYDRATION" />
+    <uses-permission android:name="android.permission.health.WRITE_MINDFULNESS" />
 
     <application
         android:name=".MainApplication"
@@ -72,6 +78,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="lifeplanner" android:host="ai_chat" />
             </intent-filter>
+            <!-- Career: share a job ad or link from any app to save it as an application -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -88,18 +100,6 @@
             android:name="firebase_performance_logcat_enabled"
             android:value="false" />
 
-        <!-- Daily Dashboard Widget -->
-        <receiver
-            android:name=".widget.DailyDashboardWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_dashboard_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/daily_dashboard_widget_info" />
-        </receiver>
 
         <!-- Habit Check-In Widget -->
         <receiver
@@ -114,18 +114,6 @@
                 android:resource="@xml/habit_checkin_widget_info" />
         </receiver>
 
-        <!-- Quick Actions Widget -->
-        <receiver
-            android:name=".widget.QuickActionsWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_quick_actions_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/quick_actions_widget_info" />
-        </receiver>
 
         <!-- Add Goal Quick Settings Tile -->
         <service
@@ -154,6 +142,21 @@
         <!-- Reminder Alarm Receiver -->
         <receiver
             android:name=".notification.ReminderAlarmReceiver"
+            android:exported="false" />
+
+        <!-- Done / Not today / Later on a habit reminder -->
+        <receiver
+            android:name=".notification.HabitReminderActions"
+            android:exported="false" />
+
+        <!-- Low / Okay / Good on the daily mood reminder -->
+        <receiver
+            android:name=".notification.MoodReminderActions"
+            android:exported="false" />
+
+        <!-- Study timer notification: Pause, Resume and Stop without opening the app -->
+        <receiver
+            android:name=".notification.StudyTimerReceiver"
             android:exported="false" />
 
         <!-- Reschedule reminders after device reboot -->

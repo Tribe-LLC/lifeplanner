@@ -53,6 +53,11 @@ kotlin {
     }
 
     sourceSets {
+        // RevenueCat purchases-kmp uses cinterop on iOS. Opt in on the iOS source sets only, since
+        // the kotlinx.cinterop marker does not exist on Android.
+        matching { it.name.lowercase().startsWith("ios") }.configureEach {
+            languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi")
+        }
         androidMain.dependencies {
             // Firebase BOM — supplies versions for the transitive com.google.firebase:*
             // artifacts that the dev.gitlive:firebase-* libs declare without versions.
@@ -152,6 +157,11 @@ kotlin {
             api(libs.kmpnotifier) // in iOS export this library
             //Kermit  for logging
             implementation(libs.kermit)
+
+            // RevenueCat: subscriptions, the dashboard-designed Paywall and Customer Center. Since
+            // 3.0 the native iOS SDK ships inside the library, so the Xcode project needs nothing.
+            implementation(libs.purchases.kmp.core)
+            implementation(libs.purchases.kmp.ui)
         }
 
         iosMain.dependencies {
@@ -198,7 +208,7 @@ sqldelight {
         create("LifePlannerDB") {
             packageName.set("az.tribe.lifeplanner.database")
             schemaOutputDirectory = file("src/commonMain/sqldelight/databases")
-            version = 42 // 22: HabitEntity.unit, 23: CachedPersonaEntity, 24: HabitCheckInEntity.count, 26: CachedPersonaEntity.slug+avatar_url, 27: UserSituationEntity, 28: ScreenTimeEventEntity + UserActivityPattern behavioral columns, 29: LifeValueEntity table, 30: GoalEntity.valueId, 31: DecisionEntity table, 32: Goal.predictedDueDate + Milestone.estimatedEffort, 33: IdentityStatementEntity table, 34: DecisionProfileEntity table, 35: HabitEntity.healthMetricType+healthTarget, 36: KnowledgeReadEntity table (Learn hub read-state), 37: DecisionEntity.source+status (journal-detected decisions await confirmation), 38: HabitEntity.completionSource (internal sessions auto-complete linked habits), 39: KnowledgeLesson/KnowledgeCollection content cache (Learn lessons authored in Supabase), 40: WheelScoreEntity (Wheel of Life, user-set scores only), 41: WheelSnapshotEntity (wheel history, one row per day), 42: GoalEntity.wheelArea (goal's why as a wheel area)
+            version = 43 // 22: HabitEntity.unit, 23: CachedPersonaEntity, 24: HabitCheckInEntity.count, 26: CachedPersonaEntity.slug+avatar_url, 27: UserSituationEntity, 28: ScreenTimeEventEntity + UserActivityPattern behavioral columns, 29: LifeValueEntity table, 30: GoalEntity.valueId, 31: DecisionEntity table, 32: Goal.predictedDueDate + Milestone.estimatedEffort, 33: IdentityStatementEntity table, 34: DecisionProfileEntity table, 35: HabitEntity.healthMetricType+healthTarget, 36: KnowledgeReadEntity table (Learn hub read-state), 37: DecisionEntity.source+status (journal-detected decisions await confirmation), 38: HabitEntity.completionSource (internal sessions auto-complete linked habits), 39: KnowledgeLesson/KnowledgeCollection content cache (Learn lessons authored in Supabase), 40: WheelScoreEntity (Wheel of Life, user-set scores only), 41: WheelSnapshotEntity (wheel history, one row per day), 42: GoalEntity.wheelArea (goal's why as a wheel area), 43: v4 LifeLogEntity + BudgetEntity + TripEntity + TripItemEntity
             generateAsync.set(true)
         }
     }
@@ -247,6 +257,18 @@ buildkonfig {
             FieldSpec.Type.STRING,
             "APP_VERSION",
             libs.versions.app.versionName.get(),
+        )
+        // RevenueCat public SDK keys (goog_... / appl_...). Public by design, but kept out of git
+        // with the rest. Blank means billing stays off and the app is fully free.
+        buildConfigField(
+            FieldSpec.Type.STRING,
+            "REVENUECAT_ANDROID_API_KEY",
+            localProperties["REVENUECAT_ANDROID_API_KEY"]?.toString() ?: "",
+        )
+        buildConfigField(
+            FieldSpec.Type.STRING,
+            "REVENUECAT_IOS_API_KEY",
+            localProperties["REVENUECAT_IOS_API_KEY"]?.toString() ?: "",
         )
     }
 
