@@ -1,0 +1,22 @@
+# Dependabot: one grouped PR per ecosystem each week for minor and patch updates;
+# major updates come as their own PRs. Security fixes are grouped the same way.
+# Kept in step with repo-cleanup/weekly-check.sh on Kamran's Mac (3 Dec 2026).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - "/web"
+      - "/design-system"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: "Asia/Baku"
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+      security-minor-and-patch:
+        applies-to: security-updates
+        update-types: ["minor", "patch"]
