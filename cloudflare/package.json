@@ -13,7 +13,8 @@
     "parity": "python3 scripts/parity-gamification.py",
     "import": "./scripts/import-d1.sh",
     "prepare": "(sh ../.githooks/install.sh || true)",
-    "predeploy": "sh ../.githooks/deploy-guard.sh"
+    "predeploy": "sh ../.githooks/deploy-guard.sh",
+    "build": "wrangler deploy --dry-run --outdir .wrangler/dist"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
