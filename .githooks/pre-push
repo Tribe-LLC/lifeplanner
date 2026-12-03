@@ -1,0 +1,22 @@
+#!/bin/sh
+# Tribe rule (playbook/git-rules): pull before push, never rewrite history that is on GitHub.
+# Git already refuses a plain push when GitHub has commits you do not have; this hook also stops
+# --force, deleting main, and pushing while offline from GitHub.
+remote="$1"
+z=0000000000000000000000000000000000000000
+git fetch -q "$remote" 2>/dev/null || { echo "pre-push: cannot reach GitHub, push stopped. Try again when online."; exit 1; }
+while read -r lref lsha rref rsha; do
+  rb=${rref#refs/heads/}
+  if [ "$lsha" = "$z" ]; then
+    case "$rb" in main|master) echo "pre-push: deleting $rb is not allowed."; exit 1;; esac
+    continue
+  fi
+  tip=$(git rev-parse -q --verify "refs/remotes/$remote/$rb" 2>/dev/null || true)
+  [ -z "$tip" ] && continue                       # a new branch
+  if ! git merge-base --is-ancestor "$tip" "$lsha"; then
+    echo "pre-push: refused. '$rb' on GitHub has commits you do not have (or this push rewrites history)."
+    echo "          Run: git pull --rebase   then push again. Never force-push."
+    exit 1
+  fi
+done
+exit 0

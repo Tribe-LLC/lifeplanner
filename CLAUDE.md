@@ -142,3 +142,15 @@ GitHub Actions in `.github/workflows/` trigger on pushes to `develop` (not `main
 - `manual_deploy_to_firebase.yml` — manually triggered Firebase deploy.
 
 Release builds need `lifeplanner.jks` and `RELEASE_*` properties; without them the build still succeeds but is unsigned (the keystore block is conditional on `keystoreFile.exists()`).
+
+<!-- tribe-git-rules:start (managed by tribe-playbook/git-rules, edit there) -->
+## Git and deploy rules (Tribe, every repo)
+
+Kamran and Idris both work in this repo, each with Claude. GitHub (Tribe-LLC) is the only source of truth; full rules in tribe-playbook `git-rules/WORKFLOW.md`.
+
+- At the start of every session: `sh .githooks/install.sh` (once per clone, harmless to repeat), then `git checkout main && git pull --rebase`.
+- Code repo: never commit to `main` directly. Make a branch `<who>/<topic>` (kamran/..., idris/...), commit, push, open a PR with `gh pr create`; an owner merges it.
+- Never force-push, never rewrite pushed history. If a push is refused: `git pull --rebase`, resolve, push again.
+- Deploy only from `main` equal to GitHub `main`, through the deploy guard (`.githooks/deploy-guard.sh`; `npm run deploy` runs it). Never deploy a branch or uncommitted work.
+- Secrets never in git.
+<!-- tribe-git-rules:end -->
