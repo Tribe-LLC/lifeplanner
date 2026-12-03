@@ -1,4 +1,6 @@
 import { MetadataRoute } from 'next';
+
+export const dynamic = 'force-static';
 import { getAllPosts } from '@/lib/blog';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -35,6 +37,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date('2026-01-01'),
       changeFrequency: 'yearly',
       priority: 0.3,
+    },
+    {
+      url: 'https://lifeplanner.tribe.az/support',
+      lastModified: new Date('2026-10-22'),
+      changeFrequency: 'yearly',
+      priority: 0.4,
     },
     ...blogEntries,
   ];
