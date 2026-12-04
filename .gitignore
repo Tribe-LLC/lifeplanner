@@ -5,6 +5,13 @@
 xcuserdata
 !src/**/build/
 local.properties
+# Secrets and their copies never go in git: local.properties backups, Wrangler local secrets, signing keys
+local.properties.*
+*.bak
+.dev.vars*
+*.keystore
+*.p12
+*.p8
 .idea
 .DS_Store
 captures
