@@ -2,7 +2,7 @@ import { initializeApp, getApps } from 'firebase/app';
 import { getAnalytics, isSupported, type Analytics } from 'firebase/analytics';
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBGT90EVqdJZJNqb2CNl9miHladl2RuQ2Q",
+  apiKey: "AIzaSyCQUNhG-KOWO5AOiFDbAQ4P39NZ_Qsb4To",
   authDomain: "life-planner-29fbb.firebaseapp.com",
   projectId: "life-planner-29fbb",
   storageBucket: "life-planner-29fbb.firebasestorage.app",
